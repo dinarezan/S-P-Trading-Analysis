@@ -34,18 +34,18 @@ u64 getDay(u64 ts) {
 
 void runBacktest() {
     // Parameter Lists
-    vector<int> sl_values = {3,	4,	5,	6,	7,	8,	9,	10,	11,	12,	13,	14}; 
-    vector<int> tp_values = {15, 20, 22, 25, 28, 30, 32, 35, 37, 40, 45, 50};
+    vector<int> sl_values = {5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25}; 
+    vector<int> tp_values = {10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60};
     //vector<int> tp_values = {31, 33, 35, 37, 39, 42};
     // 1. LOAD LEVELS
     vector<Level> all_levels;
-    ifstream l_file("Levels\\RTH_VAL.csv");
+    ifstream l_file("Levels\\A_session_POC.csv");
     string line;
     while (getline(l_file, line)) {
         if (line.empty()) continue;
         size_t comma = line.find(',');
         u64 ts = stoull(line.substr(0, comma));
-        //ts += 60000000ULL; /*This line sets the A session POC level on the end of the day.
+        ts += 60000000ULL; /*This line sets the A session POC level on the end of the day.
         //Comment to include testing the current day. Comment for any other level testing.*/
         all_levels.push_back({ts, stod(line.substr(comma + 1))});
     }
@@ -135,7 +135,6 @@ void runBacktest() {
                     }
                 }
             }
-
             // Calculations
             double total_trades = tp_sum + sl_sum;
             profitability_matrix[t][s] = (total_trades > 0) ? (double)tp_sum / total_trades : 0.0;

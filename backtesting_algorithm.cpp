@@ -45,7 +45,7 @@ void runBacktest() {
         if (line.empty()) continue;
         size_t comma = line.find(',');
         u64 ts = stoull(line.substr(0, comma));
-        ts += 60000000ULL; /*This line sets the A session POC level on the end of the day.
+        //ts += 60000000ULL; /*This line sets the A session POC level on the end of the day.
         //Comment to include testing the current day. Comment for any other level testing.*/
         all_levels.push_back({ts, stod(line.substr(comma + 1))});
     }

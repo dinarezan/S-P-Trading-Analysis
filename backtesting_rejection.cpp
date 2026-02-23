@@ -8,13 +8,13 @@ using namespace std;
 typedef unsigned long long u64;
 
 // --- DIRECTION FILTERS ---
-const bool ALLOW_LONG = false;  // Set to false to disable Longs
-const bool ALLOW_SHORT = true; // Set to false to disable Shorts
+const bool ALLOW_LONG = true;  // Set to false to disable Longs
+const bool ALLOW_SHORT = false; // Set to false to disable Shorts
 
 // --- FILE SETTINGS ---
-const string LEVEL_FILE = "Levels\\High.csv";
-const string WINRATE_OUT = "Results\\High_Short_WinRate.csv";
-const string PROFIT_OUT  = "Results\\High_Short_Profit.csv";
+const string LEVEL_FILE = "Levels\\Low.csv";
+const string WINRATE_OUT = "Results\\Low_Long_WinRate.csv";
+const string PROFIT_OUT  = "Results\\Low_Long_Profit.csv";
 
 struct Level {
     u64 timestamp; 
@@ -42,7 +42,7 @@ u64 getDay(u64 ts) {
 
 void runBacktest() {
     // Parameter Lists
-    vector<int> sl_values = {10, 13, 16, 19, 22, 25, 28, 31, 34, 37}; 
+    vector<int> sl_values = {16, 19, 22, 25, 28, 31, 34, 37, 40, 43}; 
     vector<int> tp_values = {15, 20, 25, 30, 35, 40, 45, 50, 55, 60};
     //vector<int> tp_values = {55, 60};
     // 1. LOAD LEVELS

@@ -5,8 +5,16 @@
 #include <iomanip>
 
 using namespace std;
-
 typedef unsigned long long u64;
+
+// --- DIRECTION FILTERS ---
+const bool ALLOW_LONG = false;  // Set to false to disable Longs
+const bool ALLOW_SHORT = true; // Set to false to disable Shorts
+
+// --- FILE SETTINGS ---
+const string LEVEL_FILE = "Levels\\High.csv";
+const string WINRATE_OUT = "Results\\High_Short_WinRate.csv";
+const string PROFIT_OUT  = "Results\\High_Short_Profit.csv";
 
 struct Level {
     u64 timestamp; 
@@ -34,19 +42,18 @@ u64 getDay(u64 ts) {
 
 void runBacktest() {
     // Parameter Lists
-    vector<int> sl_values = {5, 7, 9, 11, 13, 15, 17, 19, 21, 23}; 
-    vector<int> tp_values = {10, 15, 20, 25, 30, 35, 40, 45, 50};
+    vector<int> sl_values = {10, 13, 16, 19, 22, 25, 28, 31, 34, 37}; 
+    vector<int> tp_values = {15, 20, 25, 30, 35, 40, 45, 50, 55, 60};
     //vector<int> tp_values = {55, 60};
     // 1. LOAD LEVELS
     vector<Level> all_levels;
-    ifstream l_file("Levels\\RTH_High.csv");
+    ifstream l_file(LEVEL_FILE);
     string line;
     while (getline(l_file, line)) {
         if (line.empty()) continue;
         size_t comma = line.find(';');
         u64 ts = stoull(line.substr(0, comma));
-        //ts -= 60000000ULL; /*This line sets the A session POC level on the end of the day.
-        //Comment to include testing the current day. Comment for any other level testing.*/
+        //ts += 60000000ULL; /*This line sets the A session POC level on the end of the day. Uncomment for offsetting any other level*/
         all_levels.push_back({ts, stod(line.substr(comma + 1))});
     }
     l_file.close();
@@ -98,18 +105,19 @@ void runBacktest() {
                     ActiveTrade& trade = watchlist[i];
                     if (!trade.is_entered) {
                         if (trade.direction == 0) {
-                            if (tick.price > trade.data.price) trade.direction = 1;      
-                            else if (tick.price < trade.data.price) trade.direction = -1; 
+                            // Only set direction if that direction is allowed
+                            if (ALLOW_LONG && tick.price > trade.data.price) trade.direction = 1;      
+                            else if (ALLOW_SHORT && tick.price < trade.data.price) trade.direction = -1; 
                             i++;
                         } 
-                        else if (trade.direction == 1 && tick.price <= trade.data.price) {
+                        else if (trade.direction == 1 && ALLOW_LONG && tick.price <= trade.data.price) {
                             trade.is_entered = true;
                             trade.entry_day = getDay(tick.ts);
                             trade.tp_price = trade.data.price + (current_tp * 0.25);
                             trade.sl_price = trade.data.price - (current_sl * 0.25);
                             i++;
                         }
-                        else if (trade.direction == -1 && tick.price >= trade.data.price) {
+                        else if (trade.direction == -1 && ALLOW_SHORT && tick.price >= trade.data.price) {
                             trade.is_entered = true;
                             trade.entry_day = getDay(tick.ts);
                             trade.tp_price = trade.data.price - (current_tp * 0.25);
@@ -125,10 +133,11 @@ void runBacktest() {
                             if (trade.direction == 1) { 
                                 if (tick.price >= trade.tp_price) { tp_sum++; closed = true; }
                                 else if (tick.price <= trade.sl_price) { sl_sum++; closed = true; }
-                            } else { 
+                            } else if (trade.direction == -1) { 
                                 if (tick.price <= trade.tp_price) { tp_sum++; closed = true; }
                                 else if (tick.price >= trade.sl_price) { sl_sum++; closed = true; }
                             }
+                            
                             if (closed) watchlist.erase(watchlist.begin() + i);
                             else i++;
                         }
@@ -149,7 +158,7 @@ void runBacktest() {
 
     // 4. WRITE CSV FILES
     // File 1: Profitability
-    ofstream f_prob("Results\\RTH_High_WinRate.csv");
+    ofstream f_prob(WINRATE_OUT);
     f_prob << "TP/SL,";
     for (int sl : sl_values) f_prob << sl << ",";
     f_prob << "\n";
@@ -163,7 +172,7 @@ void runBacktest() {
     f_prob.close();
 
     // File 2: Profit
-    ofstream f_prof("Results\\RTH_High_Profit.csv");
+    ofstream f_prof(PROFIT_OUT);
     f_prof << "TP/SL,";
     for (int sl : sl_values) f_prof << sl << ",";
     f_prof << "\n";

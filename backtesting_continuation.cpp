@@ -8,13 +8,13 @@ using namespace std;
 typedef unsigned long long u64;
 
 // --- DIRECTION FILTERS ---
-const bool ALLOW_LONG = false;  // Set to false to disable Longs
-const bool ALLOW_SHORT = true; // Set to false to disable Shorts
+const bool ALLOW_LONG = true;  // Set to false to disable Longs
+const bool ALLOW_SHORT = false; // Set to false to disable Shorts
 
 // --- FILE SETTINGS ---
-const string LEVEL_FILE = "Levels\\Low.csv";
-const string WINRATE_OUT = "Results\\Low_Short_WinRate.csv";
-const string PROFIT_OUT  = "Results\\Low_Short_Profit.csv";
+const string LEVEL_FILE = "Levels\\RTH_VAL.csv";
+const string WINRATE_OUT = "Results\\VAL_Long_WinRate.csv";
+const string PROFIT_OUT  = "Results\\VAL_Long_Profit.csv";
 
 struct Level {
     u64 timestamp; 
@@ -51,7 +51,7 @@ void runBacktest() {
     string line;
     while (getline(l_file, line)) {
         if (line.empty()) continue;
-        size_t comma = line.find(';');
+        size_t comma = line.find(',');
         u64 ts = stoull(line.substr(0, comma));
         //ts += 60000000ULL; /*This line sets the A session POC level on the end of the day. Uncomment for offsetting any other level*/
         all_levels.push_back({ts, stod(line.substr(comma + 1))});

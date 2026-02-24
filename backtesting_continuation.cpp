@@ -8,13 +8,13 @@ using namespace std;
 typedef unsigned long long u64;
 
 // --- DIRECTION FILTERS ---
-const bool ALLOW_LONG = true;  // Set to false to disable Longs
-const bool ALLOW_SHORT = false; // Set to false to disable Shorts
+const bool ALLOW_LONG = false;  // Set to false to disable Longs
+const bool ALLOW_SHORT = true; // Set to false to disable Shorts
 
 // --- FILE SETTINGS ---
-const string LEVEL_FILE = "Levels\\High.csv";
-const string WINRATE_OUT = "Results\\High_Long_WinRate.csv";
-const string PROFIT_OUT  = "Results\\High_Long_Profit.csv";
+const string LEVEL_FILE = "Levels\\Low.csv";
+const string WINRATE_OUT = "Results\\Low_Short_WinRate.csv";
+const string PROFIT_OUT  = "Results\\Low_Short_Profit.csv";
 
 struct Level {
     u64 timestamp; 
@@ -105,8 +105,8 @@ void runBacktest() {
                     ActiveTrade& trade = watchlist[i];
                     if (!trade.is_entered) {
                         if (trade.direction == 0) {
-                            if (ALLOW_LONG && tick.price > trade.data.price) trade.direction = 1;      
-                            else if (ALLOW_SHORT && tick.price < trade.data.price) trade.direction = -1; 
+                            if (ALLOW_SHORT && tick.price > trade.data.price) trade.direction = 1;      
+                            else if (ALLOW_LONG && tick.price < trade.data.price) trade.direction = -1; 
                             i++;
                         } 
                         // If price came from ABOVE (1), we enter SHORT

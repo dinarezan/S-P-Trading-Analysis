@@ -12,9 +12,9 @@ const bool ALLOW_LONG = true;  // Set to false to disable Longs
 const bool ALLOW_SHORT = false; // Set to false to disable Shorts
 
 // --- FILE SETTINGS ---
-const string LEVEL_FILE = "Levels\\RTH_VAL.csv";
-const string WINRATE_OUT = "Results\\VAL_Long_WinRate.csv";
-const string PROFIT_OUT  = "Results\\VAL_Long_Profit.csv";
+const string LEVEL_FILE = "Levels\\RTH_VAH.csv";
+const string WINRATE_OUT = "Results\\VAH_Long_below_WinRate.csv";
+const string PROFIT_OUT  = "Results\\VAH_Long_below_Profit.csv";
 
 struct Level {
     u64 timestamp; 
